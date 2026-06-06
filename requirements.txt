@@ -1,0 +1,14 @@
+# NoteMind-Pro - 轻量级AI知识库笔记引擎
+# 零核心依赖，仅使用Python 3.8+标准库
+
+# 无需安装任何外部依赖
+# 所有功能基于Python标准库实现：
+# - sqlite3: 数据存储
+# - http.server: Web服务器
+# - json: 数据序列化
+# - re, math, collections: 文本处理
+# - csv: CSV文件导入
+# - hashlib: 文件校验
+
+# 可选依赖（仅用于增强功能）：
+# 无

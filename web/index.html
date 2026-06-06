@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteMind-Pro - 轻量级AI知识库笔记引擎</title>
+<style>
+/* ==================== CSS变量（深色/浅色模式） ==================== */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f7fa;
+  --bg-tertiary: #e8ecf1;
+  --bg-card: #ffffff;
+  --bg-hover: #f0f4f8;
+  --bg-input: #ffffff;
+  --bg-modal: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-tertiary: #a0aec0;
+  --text-inverse: #ffffff;
+  --border-color: #e2e8f0;
+  --border-light: #edf2f7;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-light: #eef2ff;
+  --accent-bg: rgba(79,70,229,0.08);
+  --success: #10b981;
+  --success-bg: rgba(16,185,129,0.1);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245,158,11,0.1);
+  --danger: #ef4444;
+  --danger-bg: rgba(239,68,68,0.1);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-card: #1e293b;
+  --bg-hover: #334155;
+  --bg-input: #1e293b;
+  --bg-modal: #1e293b;
+  --bg-sidebar: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-inverse: #0f172a;
+  --border-color: #334155;
+  --border-light: #1e293b;
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-light: #1e1b4b;
+  --accent-bg: rgba(129,140,248,0.1);
+  --success: #34d399;
+  --success-bg: rgba(52,211,153,0.1);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251,191,36,0.1);
+  --danger: #f87171;
+  --danger-bg: rgba(248,113,113,0.1);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.4);
+}
+
+/* ==================== 全局样式 ==================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ==================== 布局 ==================== */
+.app-container { display: flex; height: 100vh; }
+
+/* 侧边栏 */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  transition: background var(--transition), border var(--transition);
+  z-index: 10;
+}
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+.sidebar-header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-header h1 .logo {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 14px; font-weight: 800;
+}
+.sidebar-header .version {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.nav-section { padding: 8px 16px; font-size: 11px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 14px;
+  transition: all var(--transition);
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+.nav-item .icon { width: 18px; text-align: center; font-size: 16px; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.theme-toggle {
+  background: var(--bg-tertiary);
+  border: none;
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.theme-toggle:hover { background: var(--accent-bg); color: var(--accent); }
+
+/* 主内容区 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 顶部栏 */
+.topbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-primary);
+  transition: background var(--transition), border var(--transition);
+}
+.search-box {
+  flex: 1;
+  max-width: 500px;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all var(--transition);
+  outline: none;
+}
+.search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.search-box .search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  font-size: 16px;
+}
+.topbar-actions { display: flex; gap: 8px; margin-left: auto; }
+
+/* 按钮 */
+.btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+
+/* 内容区域 */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ==================== 笔记列表视图 ==================== */
+.notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.notes-header h2 { font-size: 22px; font-weight: 700; }
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.note-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.note-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.note-card .note-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+.note-card .note-preview { font-size: 13px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note-card .note-meta { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--text-tertiary); }
+.note-card .note-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ==================== 笔记编辑视图 ==================== */
+.note-editor { max-width: 800px; margin: 0 auto; }
+.note-editor .editor-header { margin-bottom: 20px; }
+.note-editor .editor-title {
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-bottom: 2px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.note-editor .editor-title:focus { border-bottom-color: var(--accent); }
+.note-editor .editor-title::placeholder { color: var(--text-tertiary); }
+.note-editor .editor-tags { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+.note-editor .editor-tags input {
+  padding: 5px 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  width: 120px;
+}
+.note-editor .editor-tags input:focus { border-color: var(--accent); }
+.note-editor .editor-content {
+  width: 100%;
+  min-height: 400px;
+  padding: 16px 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.8;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+.note-editor .editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  margin-top: 20px;
+}
+.editor-info { font-size: 12px; color: var(--text-tertiary); }
+
+/* ==================== 搜索结果视图 ==================== */
+.search-results h2 { margin-bottom: 16px; }
+.search-result-item {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.search-result-item:hover { border-color: var(--accent); background: var(--accent-bg); }
+.search-result-item .result-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.search-result-item .result-score {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--success-bg);
+  color: var(--success);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+.search-result-item .result-preview { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+
+/* ==================== 知识图谱视图 ==================== */
+.graph-container {
+  width: 100%;
+  height: calc(100vh - 200px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+}
+.graph-container svg { width: 100%; height: 100%; }
+.graph-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.graph-stats {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: var(--bg-card);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-sm);
+}
+.graph-node { cursor: pointer; }
+.graph-node:hover .node-circle { filter: brightness(1.2); }
+.graph-edge { stroke: var(--accent); stroke-opacity: 0.3; }
+
+/* ==================== 模态框 ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.active { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg-modal);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: translateY(20px);
+  transition: transform 0.2s;
+}
+.modal-overlay.active .modal { transform: translateY(0); }
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-close {
+  background: none; border: none;
+  color: var(--text-tertiary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+.modal-close:hover { color: var(--text-primary); }
+.modal-body { padding: 24px; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: all var(--transition);
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+.form-group textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+
+/* ==================== Toast通知 ==================== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  animation: slideIn 0.3s ease;
+  max-width: 360px;
+}
+.toast.success { border-left: 4px solid var(--success); }
+.toast.error { border-left: 4px solid var(--danger); }
+.toast.info { border-left: 4px solid var(--accent); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-tertiary);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 18px; color: var(--text-secondary); margin-bottom: 8px; }
+.empty-state p { font-size: 14px; margin-bottom: 20px; }
+
+/* ==================== 加载动画 ==================== */
+.loading { text-align: center; padding: 40px; color: var(--text-tertiary); }
+.spinner {
+  display: inline-block;
+  width: 30px; height: 30px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ==================== 统计面板 ==================== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+}
+.stat-card .stat-value { font-size: 32px; font-weight: 700; color: var(--accent); }
+.stat-card .stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ==================== 文件夹树 ==================== */
+.folder-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: all var(--transition);
+}
+.folder-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.folder-item.active { color: var(--accent); font-weight: 500; }
+.folder-item .folder-icon { font-size: 14px; }
+.folder-item .folder-count { margin-left: auto; font-size: 11px; color: var(--text-tertiary); }
+
+/* ==================== 滚动条 ==================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 768px) {
+  .sidebar { width: 60px; min-width: 60px; }
+  .sidebar-header h1 span, .sidebar-header .version, .nav-item span, .nav-item .badge, .nav-section, .theme-toggle span { display: none; }
+  .sidebar-header { padding: 12px; text-align: center; }
+  .nav-item { padding: 12px; justify-content: center; }
+  .content-area { padding: 16px; }
+  .notes-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1><div class="logo">N</div> <span>NoteMind-Pro</span></h1>
+      <div class="version">v1.0.0</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">笔记</div>
+      <div class="nav-item active" data-view="notes" onclick="switchView('notes')">
+        <span class="icon">&#128221;</span> <span>所有笔记</span> <span class="badge" id="noteCount">0</span>
+      </div>
+      <div class="nav-item" data-view="favorites" onclick="switchView('favorites')">
+        <span class="icon">&#9733;</span> <span>最近更新</span>
+      </div>
+      <div class="nav-section">文件夹</div>
+      <div id="folderList"></div>
+      <div class="nav-item" onclick="showCreateFolderModal()">
+        <span class="icon">+</span> <span>新建文件夹</span>
+      </div>
+      <div class="nav-section">工具</div>
+      <div class="nav-item" data-view="graph" onclick="switchView('graph')">
+        <span class="icon">&#127760;</span> <span>知识图谱</span>
+      </div>
+      <div class="nav-item" data-view="stats" onclick="switchView('stats')">
+        <span class="icon">&#128202;</span> <span>统计信息</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="themeIcon">&#9789;</span> <span>深色模式</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+    <!-- 顶部栏 -->
+    <div class="topbar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="搜索笔记..." onkeydown="if(event.key==='Enter')performSearch()">
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="createNewNote()">+ 新建笔记</button>
+        <button class="btn" onclick="showImportModal()">&#128229; 导入</button>
+        <button class="btn" onclick="exportData()">&#128190; 导出</button>
+      </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content-area" id="contentArea">
+      <!-- 动态内容 -->
+    </div>
+  </main>
+</div>
+
+<!-- Toast通知容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 创建文件夹模态框 -->
+<div class="modal-overlay" id="folderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>新建文件夹</h3>
+      <button class="modal-close" onclick="closeModal('folderModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>文件夹名称</label>
+        <input type="text" id="folderName" placeholder="输入文件夹名称">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('folderModal')">取消</button>
+      <button class="btn btn-primary" onclick="createFolder()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入模态框 -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>导入文件</h3>
+      <button class="modal-close" onclick="closeModal('importModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>文件路径</label>
+        <input type="text" id="importPath" placeholder="输入文件路径（支持 .txt, .md, .json, .csv）">
+      </div>
+      <div class="form-group">
+        <label>标签（逗号分隔）</label>
+        <input type="text" id="importTags" placeholder="可选标签">
+      </div>
+      <p style="font-size:12px;color:var(--text-tertiary)">支持格式：TXT、Markdown、JSON、CSV</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('importModal')">取消</button>
+      <button class="btn btn-primary" onclick="importFile()">导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 全局状态 ====================
+let currentView = 'notes';
+let currentNote = null;
+let allNotes = [];
+let allFolders = [];
+let currentFolder = null;
+let graphData = null;
+
+// ==================== API调用 ====================
+async function api(method, path, body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const resp = await fetch(path, opts);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || '请求失败');
+    return data;
+  } catch (e) {
+    showToast('error', '请求失败: ' + e.message);
+    throw e;
+  }
+}
+
+// ==================== Toast通知 ====================
+function showToast(type, message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ==================== 主题切换 ====================
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  updateThemeIcon(next);
+}
+
+function updateThemeIcon(theme) {
+  const icon = document.getElementById('themeIcon');
+  const label = document.querySelector('.theme-toggle span:last-child');
+  if (theme === 'dark') {
+    icon.textContent = '\u263E';
+    label.textContent = '浅色模式';
+  } else {
+    icon.textContent = '\u2600';
+    label.textContent = '深色模式';
+  }
+}
+
+// 初始化主题
+(function initTheme() {
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeIcon(saved);
+})();
+
+// ==================== 视图切换 ====================
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+  });
+  if (view === 'notes') loadNotes();
+  else if (view === 'favorites') loadNotes();
+  else if (view === 'graph') loadGraph();
+  else if (view === 'stats') loadStats();
+}
+
+// ==================== 笔记列表 ====================
+async function loadNotes() {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">加载中...</p></div>';
+
+  try {
+    const params = currentFolder ? `?folder_id=${currentFolder}` : '';
+    const data = await api('GET', '/api/notes' + params);
+    allNotes = data.notes;
+    document.getElementById('noteCount').textContent = allNotes.length;
+
+    if (allNotes.length === 0) {
+      area.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">&#128221;</div>
+          <h3>暂无笔记</h3>
+          <p>点击"新建笔记"开始记录你的知识</p>
+          <button class="btn btn-primary" onclick="createNewNote()">+ 新建笔记</button>
+        </div>`;
+      return;
+    }
+
+    let html = `<div class="notes-header"><h2>所有笔记 (${allNotes.length})</h2></div><div class="notes-grid">`;
+    allNotes.forEach(note => {
+      const tags = (note.tags || []).map(t => `<span class="tag">${escHtml(t)}</span>`).join('');
+      const preview = escHtml(note.content || '').substring(0, 150);
+      const date = note.updated_at ? note.updated_at.substring(0, 10) : '';
+      html += `
+        <div class="note-card" onclick="viewNote(${note.id})">
+          <div class="note-title">${escHtml(note.title)}</div>
+          <div class="note-preview">${preview || '暂无内容'}</div>
+          <div class="note-tags">${tags}</div>
+          <div class="note-meta">
+            <span>${note.word_count || 0} 字</span>
+            <span>${date}</span>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+  } catch (e) {
+    area.innerHTML = '<div class="empty-state"><h3>加载失败</h3><p>' + escHtml(e.message) + '</p></div>';
+  }
+}
+
+// ==================== 创建笔记 ====================
+function createNewNote() {
+  currentNote = null;
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="note-editor">
+      <div class="editor-header">
+        <input class="editor-title" id="editorTitle" placeholder="输入笔记标题..." autofocus>
+        <div class="editor-tags" id="editorTags">
+          <input type="text" id="tagInput" placeholder="添加标签后按回车" onkeydown="handleTagInput(event)">
+        </div>
+      </div>
+      <textarea class="editor-content" id="editorContent" placeholder="开始书写...支持Markdown格式"></textarea>
+      <div class="editor-footer">
+        <div class="editor-info" id="editorInfo">新笔记</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="loadNotes()">取消</button>
+          <button class="btn btn-primary" onclick="saveNote()">保存</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('editorTitle').focus();
+}
+
+// ==================== 查看笔记 ====================
+async function viewNote(id) {
+  try {
+    const data = await api('GET', '/api/notes/' + id);
+    currentNote = data.note;
+    renderNoteEditor(currentNote);
+  } catch (e) {
+    showToast('error', '加载笔记失败');
+  }
+}
+
+function renderNoteEditor(note) {
+  const tags = (note.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation()">${escHtml(t)} <span style="cursor:pointer;margin-left:4px" onclick="removeTag('${escHtml(t)}')">&times;</span></span>`).join('');
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="note-editor">
+      <div class="editor-header">
+        <input class="editor-title" id="editorTitle" value="${escAttr(note.title)}">
+        <div class="editor-tags" id="editorTags">
+          ${tags}
+          <input type="text" id="tagInput" placeholder="添加标签" onkeydown="handleTagInput(event)">
+        </div>
+      </div>
+      <textarea class="editor-content" id="editorContent">${escHtml(note.content || '')}</textarea>
+      <div class="editor-footer">
+        <div class="editor-info">
+          ID: ${note.id} | ${note.word_count || 0}字 | 创建: ${(note.created_at || '').substring(0, 16).replace('T', ' ')} | 更新: ${(note.updated_at || '').substring(0, 16).replace('T', ' ')}
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="loadNotes()">返回</button>
+          <button class="btn" onclick="showKeywords(${note.id})">关键词</button>
+          <button class="btn" onclick="showSummary(${note.id})">摘要</button>
+          <button class="btn" onclick="findSimilar(${note.id})">相似笔记</button>
+          <button class="btn btn-danger" onclick="deleteNote(${note.id})">删除</button>
+          <button class="btn btn-primary" onclick="saveNote()">保存</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ==================== 保存笔记 ====================
+async function saveNote() {
+  const title = document.getElementById('editorTitle').value.trim();
+  const content = document.getElementById('editorContent').value;
+  const tagElements = document.querySelectorAll('#editorTags .tag');
+  const tags = [];
+  tagElements.forEach(el => {
+    const text = el.textContent.replace('×', '').trim();
+    if (text) tags.push(text);
+  });
+
+  if (!title) { showToast('error', '标题不能为空'); return; }
+
+  try {
+    if (currentNote && currentNote.id) {
+      const data = await api('PUT', '/api/notes/' + currentNote.id, { title, content, tags });
+      currentNote = data.note;
+      showToast('success', '笔记已更新');
+    } else {
+      const data = await api('POST', '/api/notes', { title, content, tags });
+      currentNote = data.note;
+      showToast('success', '笔记已创建');
+    }
+    renderNoteEditor(currentNote);
+  } catch (e) {
+    showToast('error', '保存失败');
+  }
+}
+
+// ==================== 删除笔记 ====================
+async function deleteNote(id) {
+  if (!confirm('确定删除此笔记？')) return;
+  try {
+    await api('DELETE', '/api/notes/' + id);
+    showToast('success', '笔记已删除');
+    currentNote = null;
+    loadNotes();
+  } catch (e) {
+    showToast('error', '删除失败');
+  }
+}
+
+// ==================== 标签处理 ====================
+function handleTagInput(event) {
+  if (event.key === 'Enter') {
+    const input = event.target;
+    const tag = input.value.trim();
+    if (tag) {
+      const container = document.getElementById('editorTags');
+      const tagEl = document.createElement('span');
+      tagEl.className = 'tag';
+      tagEl.innerHTML = `${escHtml(tag)} <span style="cursor:pointer;margin-left:4px" onclick="this.parentElement.remove()">&times;</span>`;
+      container.insertBefore(tagEl, input);
+      input.value = '';
+    }
+    event.preventDefault();
+  }
+}
+
+function removeTag(tagName) {
+  const tags = document.querySelectorAll('#editorTags .tag');
+  tags.forEach(el => {
+    if (el.textContent.replace('×', '').trim() === tagName) el.remove();
+  });
+}
+
+// ==================== 搜索 ====================
+async function performSearch() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) { loadNotes(); return; }
+
+  const area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  try {
+    const data = await api('GET', '/api/search?q=' + encodeURIComponent(query));
+    const results = data.results || [];
+
+    if (results.length === 0) {
+      area.innerHTML = `<div class="search-results"><h2>搜索: "${escHtml(query)}"</h2><div class="empty-state"><div class="empty-icon">&#128269;</div><h3>未找到结果</h3><p>尝试使用不同的关键词</p></div></div>`;
+      return;
+    }
+
+    let html = `<div class="search-results"><h2>搜索: "${escHtml(query)}" (${results.length}个结果)</h2>`;
+    results.forEach(r => {
+      html += `
+        <div class="search-result-item" onclick="viewNote(${r.note_id})">
+          <div class="result-title">${escHtml(r.title)} <span class="result-score">${(r.score * 100).toFixed(1)}%</span></div>
+          <div class="result-preview">${escHtml(r.content_preview || '')}</div>
+        </div>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+  } catch (e) {
+    showToast('error', '搜索失败');
+  }
+}
+
+// ==================== 关键词提取 ====================
+async function showKeywords(id) {
+  try {
+    const data = await api('GET', '/api/notes/' + id + '/keywords');
+    const keywords = data.keywords || [];
+    if (keywords.length === 0) { showToast('info', '未提取到关键词'); return; }
+    const kwStr = keywords.map(([w, s]) => `${w}(${(s*100).toFixed(0)}%)`).join(', ');
+    showToast('info', '关键词: ' + kwStr);
+  } catch (e) {
+    showToast('error', '提取关键词失败');
+  }
+}
+
+// ==================== 摘要生成 ====================
+async function showSummary(id) {
+  try {
+    const data = await api('GET', '/api/notes/' + id + '/summary');
+    showToast('info', '摘要: ' + (data.summary || '无'));
+  } catch (e) {
+    showToast('error', '生成摘要失败');
+  }
+}
+
+// ==================== 相似笔记 ====================
+async function findSimilar(id) {
+  try {
+    const data = await api('GET', '/api/notes/' + id + '/similar');
+    const similar = data.similar || [];
+    if (similar.length === 0) { showToast('info', '未找到相似笔记'); return; }
+    const simStr = similar.map(s => `${s.title}(${(s.score*100).toFixed(1)}%)`).join(', ');
+    showToast('info', '相似笔记: ' + simStr);
+  } catch (e) {
+    showToast('error', '查找失败');
+  }
+}
+
+// ==================== 知识图谱 ====================
+async function loadGraph() {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="notes-header">
+      <h2>知识图谱</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="buildGraph()">构建/刷新图谱</button>
+      </div>
+    </div>
+    <div class="graph-container" id="graphContainer">
+      <svg id="graphSvg"></svg>
+      <div class="graph-controls">
+        <button class="btn btn-sm" onclick="zoomGraph(1.2)">&#43;</button>
+        <button class="btn btn-sm" onclick="zoomGraph(0.8)">&#8722;</button>
+        <button class="btn btn-sm" onclick="resetGraph()">重置</button>
+      </div>
+      <div class="graph-stats" id="graphStatsBar">加载中...</div>
+    </div>`;
+
+  // 尝试加载已有图谱
+  try {
+    const data = await api('GET', '/api/graph');
+    graphData = data;
+    if (data.nodes && data.nodes.length > 0) {
+      renderGraph(data);
+    } else {
+      document.getElementById('graphStatsBar').textContent = '暂无图谱数据，点击"构建/刷新图谱"开始';
+    }
+  } catch (e) {
+    document.getElementById('graphStatsBar').textContent = '加载失败';
+  }
+}
+
+async function buildGraph() {
+  showToast('info', '正在构建知识图谱...');
+  try {
+    const data = await api('POST', '/api/graph', {});
+    graphData = await api('GET', '/api/graph');
+    showToast('success', data.message || '图谱构建完成');
+    if (graphData.nodes && graphData.nodes.length > 0) {
+      renderGraph(graphData);
+    }
+  } catch (e) {
+    showToast('error', '构建图谱失败');
+  }
+}
+
+function renderGraph(data) {
+  const svg = document.getElementById('graphSvg');
+  const container = document.getElementById('graphContainer');
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  // 力导向布局（简单实现）
+  const nodes = data.nodes.map((n, i) => ({
+    ...n,
+    x: width / 2 + (Math.random() - 0.5) * width * 0.6,
+    y: height / 2 + (Math.random() - 0.5) * height * 0.6,
+    vx: 0, vy: 0
+  }));
+
+  const edges = data.edges || [];
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+
+  // 简单力导向模拟
+  for (let iter = 0; iter < 100; iter++) {
+    // 斥力
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        let force = 5000 / (dist * dist);
+        let fx = (dx / dist) * force;
+        let fy = (dy / dist) * force;
+        nodes[i].vx -= fx; nodes[i].vy -= fy;
+        nodes[j].vx += fx; nodes[j].vy += fy;
+      }
+    }
+    // 引力（边）
+    edges.forEach(e => {
+      const s = nodeMap[e.source];
+      const t = nodeMap[e.target];
+      if (s && t) {
+        let dx = t.x - s.x;
+        let dy = t.y - s.y;
+        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        let force = (dist - 120) * 0.01;
+        let fx = (dx / dist) * force;
+        let fy = (dy / dist) * force;
+        s.vx += fx; s.vy += fy;
+        t.vx -= fx; t.vy -= fy;
+      }
+    });
+    // 中心引力
+    nodes.forEach(n => {
+      n.vx += (width / 2 - n.x) * 0.001;
+      n.vy += (height / 2 - n.y) * 0.001;
+      n.vx *= 0.9; n.vy *= 0.9;
+      n.x += n.vx; n.y += n.vy;
+      n.x = Math.max(50, Math.min(width - 50, n.x));
+      n.y = Math.max(50, Math.min(height - 50, n.y));
+    });
+  }
+
+  // 渲染SVG
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const edgeColor = isDark ? '#4f46e5' : '#818cf8';
+  const nodeColor = isDark ? '#818cf8' : '#4f46e5';
+  const textColor = isDark ? '#e2e8f0' : '#1a202c';
+
+  let svgContent = '';
+  // 边
+  edges.forEach(e => {
+    const s = nodeMap[e.source];
+    const t = nodeMap[e.target];
+    if (s && t) {
+      const opacity = Math.min(0.8, Math.max(0.1, e.weight || 0.3));
+      svgContent += `<line x1="${s.x}" y1="${s.y}" x2="${t.x}" y2="${t.y}" stroke="${edgeColor}" stroke-opacity="${opacity}" stroke-width="${Math.max(1, (e.weight || 0.3) * 3)}"/>`;
+    }
+  });
+  // 节点
+  nodes.forEach(n => {
+    const r = n.size || 15;
+    svgContent += `
+      <g class="graph-node" onclick="viewNote(${n.note_id})">
+        <circle class="node-circle" cx="${n.x}" cy="${n.y}" r="${r}" fill="${nodeColor}" opacity="0.85"/>
+        <text x="${n.x}" y="${n.y + r + 14}" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="500">${escSvg(n.label || n.title || '')}</text>
+      </g>`;
+  });
+
+  svg.innerHTML = svgContent;
+  document.getElementById('graphStatsBar').textContent = `${data.stats.node_count} 个节点, ${data.stats.edge_count} 条边`;
+}
+
+let graphScale = 1;
+function zoomGraph(factor) {
+  graphScale *= factor;
+  graphScale = Math.max(0.3, Math.min(3, graphScale));
+  document.getElementById('graphSvg').style.transform = `scale(${graphScale})`;
+}
+function resetGraph() {
+  graphScale = 1;
+  document.getElementById('graphSvg').style.transform = 'scale(1)';
+  if (graphData) renderGraph(graphData);
+}
+
+// ==================== 统计信息 ====================
+async function loadStats() {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  try {
+    const data = await api('GET', '/api/stats');
+    area.innerHTML = `
+      <div class="notes-header"><h2>统计信息</h2></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">${data.note_count}</div><div class="stat-label">笔记总数</div></div>
+        <div class="stat-card"><div class="stat-value">${data.folder_count}</div><div class="stat-label">文件夹数</div></div>
+        <div class="stat-card"><div class="stat-value">${data.tag_count}</div><div class="stat-label">标签数</div></div>
+        <div class="stat-card"><div class="stat-value">${data.graph_node_count}</div><div class="stat-label">图谱节点</div></div>
+        <div class="stat-card"><div class="stat-value">${data.graph_edge_count}</div><div class="stat-label">图谱边数</div></div>
+        <div class="stat-card"><div class="stat-value">${data.db_size_human}</div><div class="stat-label">数据库大小</div></div>
+      </div>`;
+  } catch (e) {
+    area.innerHTML = '<div class="empty-state"><h3>加载失败</h3></div>';
+  }
+}
+
+// ==================== 文件夹 ====================
+async function loadFolders() {
+  try {
+    const data = await api('GET', '/api/folders');
+    allFolders = data.folders || [];
+    const container = document.getElementById('folderList');
+    let html = `<div class="folder-item ${!currentFolder ? 'active' : ''}" onclick="selectFolder(null)">
+      <span class="folder-icon">&#128193;</span> <span>全部笔记</span>
+    </div>`;
+    allFolders.forEach(f => {
+      html += `<div class="folder-item ${currentFolder === f.id ? 'active' : ''}" onclick="selectFolder(${f.id})">
+        <span class="folder-icon">&#128194;</span> <span>${escHtml(f.name)}</span> <span class="folder-count">${f.note_count}</span>
+      </div>`;
+    });
+    container.innerHTML = html;
+  } catch (e) {
+    // 静默处理
+  }
+}
+
+function selectFolder(folderId) {
+  currentFolder = folderId;
+  loadFolders();
+  loadNotes();
+}
+
+function showCreateFolderModal() {
+  document.getElementById('folderName').value = '';
+  document.getElementById('folderModal').classList.add('active');
+  document.getElementById('folderName').focus();
+}
+
+async function createFolder() {
+  const name = document.getElementById('folderName').value.trim();
+  if (!name) { showToast('error', '名称不能为空'); return; }
+  try {
+    await api('POST', '/api/folders', { name });
+    showToast('success', '文件夹已创建');
+    closeModal('folderModal');
+    loadFolders();
+  } catch (e) {
+    showToast('error', '创建失败');
+  }
+}
+
+// ==================== 导入导出 ====================
+function showImportModal() {
+  document.getElementById('importPath').value = '';
+  document.getElementById('importTags').value = '';
+  document.getElementById('importModal').classList.add('active');
+  document.getElementById('importPath').focus();
+}
+
+async function importFile() {
+  const path = document.getElementById('importPath').value.trim();
+  if (!path) { showToast('error', '请输入文件路径'); return; }
+  const tagsStr = document.getElementById('importTags').value.trim();
+  const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+  try {
+    const data = await api('POST', '/api/import', { file_path: path, tags });
+    if (data.success) {
+      showToast('success', '导入成功: ' + (data.title || data.success_count + '篇笔记'));
+      closeModal('importModal');
+      loadNotes();
+    } else {
+      showToast('error', '导入失败: ' + (data.error || '未知错误'));
+    }
+  } catch (e) {
+    showToast('error', '导入失败');
+  }
+}
+
+async function exportData() {
+  try {
+    const data = await api('GET', '/api/export');
+    showToast('success', '数据已导出: ' + data.path);
+  } catch (e) {
+    showToast('error', '导出失败');
+  }
+}
+
+// ==================== 模态框 ====================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// 点击遮罩关闭
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('active'); });
+});
+
+// ==================== 工具函数 ====================
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+function escAttr(str) {
+  return (str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escSvg(str) {
+  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ==================== 初始化 ====================
+async function init() {
+  await loadFolders();
+  await loadNotes();
+}
+
+init();
+</script>
+</body>
+</html>
